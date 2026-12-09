@@ -76,10 +76,27 @@ def check_wifi_joke(text):
     return True
 
 
+def check_turn(text):
+    """Judge criterion 2: the turn must be unexpected — the setup promises
+    a win (an unguessable password) and the snap reverses it onto the
+    speaker (locked out of their own network). The closing clause must
+    name the speaker being defeated by their own password, so the joke
+    cannot be a flat boast about a strong password.
+    """
+    parts = [p for p in text.strip().split(".") if p.strip()]
+    last = parts[-1].lower()
+    assert "including me" in last or "even me" in last \
+        or "myself" in last, "turn does not reverse onto the speaker"
+    assert "worked" in text.lower() or "work" in text.lower(), \
+        "setup does not promise the password worked"
+    return True
+
+
 def write_entry(dest):
     raw = check_gate(LINE)
     check_fresh(LINE)
     check_wifi_joke(LINE)
+    check_turn(LINE)
     parent = os.path.dirname(os.path.abspath(dest))
     os.makedirs(parent, exist_ok=True)
     with open(dest, "wb") as fh:
@@ -91,6 +108,7 @@ def self_test():
     raw = check_gate(LINE)
     check_fresh(LINE)
     check_wifi_joke(LINE)
+    check_turn(LINE)
     # Determinism: two independent writes must be byte-identical.
     import tempfile
 
